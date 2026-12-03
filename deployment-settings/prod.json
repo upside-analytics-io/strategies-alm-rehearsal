@@ -1,0 +1,13 @@
+{
+  "EnvironmentVariables": [
+    {
+      "SchemaName": "ppt_shared_sharepointonline_738b7437b1e14b84ab4ac6cba3bbcaba",
+      "Value": "https://bilabsio.sharepoint.com"
+    },
+    {
+      "SchemaName": "ppt_shared_sharepointonline_dd405117d01b4b4dbc38aa08f69741ff",
+      "Value": "f3775cd5-588f-4aa4-b55a-ba987e2aaccd"
+    }
+  ],
+  "ConnectionReferences": []
+}
