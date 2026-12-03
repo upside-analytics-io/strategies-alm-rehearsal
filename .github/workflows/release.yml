@@ -1,0 +1,64 @@
+name: Release StrategiesTest to prod
+
+on:
+  workflow_dispatch:
+
+env:
+  SOLUTION_NAME: StrategiesTest
+
+jobs:
+  build:
+    name: Export from dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Power Platform tools
+        uses: microsoft/powerplatform-actions/actions-install@v1
+
+      - name: Export managed solution from dev
+        uses: microsoft/powerplatform-actions/export-solution@v1
+        with:
+          environment-url: ${{ vars.DEV_URL }}
+          app-id: ${{ secrets.PP_APP_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.PP_TENANT_ID }}
+          solution-name: ${{ env.SOLUTION_NAME }}
+          managed: true
+          solution-output-file: out/${{ env.SOLUTION_NAME }}_managed.zip
+
+      - name: Save solution file
+        uses: actions/upload-artifact@v4
+        with:
+          name: solution
+          path: out/
+
+  deploy-prod:
+    name: Import to prod (needs approval)
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get solution file
+        uses: actions/download-artifact@v4
+        with:
+          name: solution
+          path: out/
+
+      - name: Install Power Platform tools
+        uses: microsoft/powerplatform-actions/actions-install@v1
+
+      - name: Import managed solution into prod
+        uses: microsoft/powerplatform-actions/import-solution@v1
+        with:
+          environment-url: ${{ vars.PROD_URL }}
+          app-id: ${{ secrets.PP_APP_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.PP_TENANT_ID }}
+          solution-file: out/${{ env.SOLUTION_NAME }}_managed.zip
+          use-deployment-settings-file: true
+          deployment-settings-file: deployment-settings/prod.json
+          publish-changes: true
+          run-asynchronously: true
